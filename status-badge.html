@@ -1,0 +1,9 @@
+<span
+    class="status-badge"
+    :class="statusClass"
+    @mouseenter="showTooltip = true"
+    @mouseleave="showTooltip = false"
+>
+    {{ statusClass === 'aman' ? 'Aman' : statusClass === 'menipis' ? 'Menipis' : 'Kosong' }}
+    <div v-if="showTooltip && catatan" class="tooltip" v-html="catatan"></div>
+</span>

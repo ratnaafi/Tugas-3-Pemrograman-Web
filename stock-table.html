@@ -1,0 +1,94 @@
+<div class="stock-container">
+    <h2>Daftar Stok Bahan Ajar</h2>
+    <div class="filters">
+        <div class="filter-group">
+            <label>Filter UT-Daerah:</label>
+            <select v-model="selectedUpbjj">
+                <option value="">Semua Daerah</option>
+                <option v-for="upbjj in upbjjList" :key="upbjj">{{ upbjj }}</option>
+            </select>
+        </div>
+        <div class="filter-group" v-if="selectedUpbjj">
+            <label>Filter Kategori:</label>
+            <select v-model="selectedKategori">
+                <option value="">Semua Kategori</option>
+                <option v-for="kategori in kategoriList" :key="kategori">{{ kategori }}</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Filter Status:</label>
+            <select v-model="selectedStatus">
+                <option value="">Semua Status</option>
+                <option value="aman">Aman</option>
+                <option value="menipis">Menipis</option>
+                <option value="kosong">Kosong</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Sortir:</label>
+            <select v-model="sortBy">
+                <option value="judul">Judul</option>
+                <option value="qty">Jumlah Stok</option>
+                <option value="harga">Harga</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <button @click="resetFilters">Reset</button>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Kode / Nama</th>
+                <th>Kategori</th>
+                <th>UT-Daerah</th>
+                <th>Rak</th>
+                <th>Harga</th>
+                <th>Stok</th>
+                <th>Safety</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr v-for="item in filteredAndSortedStock" :key="item.kode">
+                <td>{{ item.kode }} - {{ item.judul }}</td>
+                <td>{{ item.kategori }}</td>
+                <td>{{ item.upbjj }}</td>
+                <td>{{ item.lokasiRak }}</td>
+                <td>{{ item.harga | currency }}</td>
+                <td>{{ item.qty | unit }}</td>
+                <td>{{ item.safety | unit }}</td>
+                <td>
+                    <status-badge :status="getStockStatus(item.qty, item.safety)" :catatan="item.catatanHTML"></status-badge>
+                </td>
+                <td>
+                    <button @click="deleteItem(item.kode)">Hapus</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="add-form">
+        <h3>Tambah Bahan Ajar Baru</h3>
+        <form @submit.prevent="addItem">
+            <input v-model="newItem.kode" placeholder="Kode Mata Kuliah" required>
+            <input v-model="newItem.judul" placeholder="Judul" required>
+            <select v-model="newItem.kategori" required>
+                <option value="" disabled>Pilih Kategori</option>
+                <option v-for="k in kategoriList" :key="k">{{ k }}</option>
+            </select>
+            <select v-model="newItem.upbjj" required>
+                <option value="" disabled>Pilih UT-Daerah</option>
+                <option v-for="u in upbjjList" :key="u">{{ u }}</option>
+            </select>
+            <input v-model="newItem.lokasiRak" placeholder="Lokasi Rak" required>
+            <input v-model.number="newItem.harga" type="number" placeholder="Harga" required>
+            <input v-model.number="newItem.qty" type="number" placeholder="Jumlah Stok" required>
+            <input v-model.number="newItem.safety" type="number" placeholder="Safety Stock" required>
+            <textarea v-model="newItem.catatanHTML" placeholder="Catatan (HTML)"></textarea>
+            <button type="submit">Tambah</button>
+        </form>
+    </div>
+</div>

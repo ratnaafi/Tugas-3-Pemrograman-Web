@@ -1,0 +1,61 @@
+<div class="tracking-container">
+  <h2>Tracking Delivery Order</h2>
+  <div class="search-box">
+      <input
+          v-model="searchQuery"
+          @keyup.enter="searchTracking"
+          @keyup.esc="clearSearch"
+          placeholder="Cari berdasarkan Nomor DO atau NIM"
+      >
+      <button @click="searchTracking">Cari</button>
+      <button @click="clearSearch">Bersihkan</button>
+  </div>
+
+  <div v-if="searchResult" class="result-card">
+      <h3>Hasil Pencarian</h3>
+      <p><strong>DO:</strong> {{ searchResult.doNumber }}</p>
+      <p><strong>NIM:</strong> {{ searchResult.nim }}</p>
+      <p><strong>Nama:</strong> {{ searchResult.nama }}</p>
+      <p><strong>Status:</strong> {{ searchResult.status }}</p>
+      <p><strong>Ekspedisi:</strong> {{ searchResult.ekspedisi }}</p>
+      <p><strong>Paket:</strong> {{ searchResult.paket }}</p>
+      <p><strong>Tgl Kirim:</strong> {{ searchResult.tanggalKirim }}</p>
+      <p><strong>Total:</strong> {{ searchResult.total | currency }}</p>
+      <h4>Perjalanan:</h4>
+      <ul>
+          <li v-for="(p, i) in searchResult.perjalanan" :key="i">
+              <strong>{{ p.waktu }}</strong>: {{ p.keterangan }}
+          </li>
+      </ul>
+  </div>
+
+  <div class="add-order-form">
+      <h3>Tambah Delivery Order Baru</h3>
+      <form @submit.prevent="addOrder">
+          <input v-model="newOrder.nim" placeholder="NIM" required>
+          <input v-model="newOrder.nama" placeholder="Nama" required>
+          <select v-model="newOrder.ekspedisi" required>
+              <option value="" disabled>Pilih Ekspedisi</option>
+              <option v-for="e in pengirimanList" :key="e.kode" :value="e.kode">{{ e.nama }}</option>
+          </select>
+          <select v-model="newOrder.paket" required>
+              <option value="" disabled>Pilih Paket</option>
+              <option v-for="p in paketList" :key="p.kode" :value="p.kode">{{ p.kode }} - {{ p.nama }}</option>
+          </select>
+
+          <div v-if="selectedPaket" class="info-box">
+              <p><strong>Isi:</strong> {{ selectedPaket.isi.join(', ') }}</p>
+              <p><strong>Harga:</strong> {{ selectedPaket.harga | currency }}</p>
+          </div>
+
+          <input v-model="newOrder.tanggalKirim" readonly placeholder="Tanggal Kirim">
+
+          <div class="progress-inputs">
+              <input v-model="newProgress.keterangan" placeholder="Keterangan Perjalanan" required>
+              <button type="button" @click="addProgress">Tambah Progress</button>
+          </div>
+
+          <button type="submit">Simpan DO</button>
+      </form>
+  </div>
+</div>
